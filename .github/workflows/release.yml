@@ -1,0 +1,60 @@
+name: Release
+
+# Push a tag like v0.2.0 to build standalone binaries and attach them to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:web
+
+      # Bun cross-compiles every target from this one runner.
+      - name: Compile binaries
+        run: |
+          bun scripts/build-bin.mjs darwin-arm64 darwin-x64 linux-x64 linux-arm64 windows-x64
+          ls -la dist
+
+      # Users don't have node_modules, so the binary must start and serve the UI without it.
+      - name: Check the binary runs on its own
+        run: |
+          mv node_modules "$RUNNER_TEMP/hidden-packages"
+          chmod +x dist/bookphucker-linux-x64
+          cp dist/bookphucker-linux-x64 "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP"
+          ./app --help
+          ./app web --no-open --port 3000 &
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:3000/ | grep '<div id="app">' > /dev/null
+          kill %1
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/bookphucker-*
+          generate_release_notes: true
+
+      - name: Upload artifacts (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookphucker-binaries
+          path: dist/bookphucker-*

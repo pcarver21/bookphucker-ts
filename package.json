@@ -1,0 +1,39 @@
+{
+  "name": "bookphucker-ts",
+  "version": "0.4.0",
+  "description": "Download books you own from bookwalker.jp as page images (TypeScript port of fuckBookWalker, JP store only)",
+  "license": "MIT",
+  "author": "Phillip Carver",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pcarver21/bookphucker-ts.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "web": "vite build web && tsx src/index.ts web",
+    "web:fake": "vite build web && BOOKPHUCKER_FAKE=1 tsx src/index.ts web --port 3000",
+    "dev:web": "vite web",
+    "build": "tsc --noEmit && tsc --noEmit -p web",
+    "build:web": "vite build web && node scripts/embed-web.mjs",
+    "build:bin": "npm run build:web && bun scripts/build-bin.mjs"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.10.1",
+    "commander": "^14.0.3",
+    "patchright": "^1.64.1"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.5",
+    "preact": "^11.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
