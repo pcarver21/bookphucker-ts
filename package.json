@@ -1,6 +1,6 @@
 {
   "name": "bookphucker-ts",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Download books you own from bookwalker.jp as page images (TypeScript port of fuckBookWalker, JP store only)",
   "license": "MIT",
   "author": "Phillip Carver",
